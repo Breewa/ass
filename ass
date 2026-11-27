@@ -2,6 +2,24 @@
 
 as_path=$(which as 2>/dev/null)
 ld_path=$(which ld 2>/dev/null)
+keep=false
+
+if [ -z $1 ]; then
+	echo 'Type "ass --help" for details'
+	exit 0
+fi
+
+if [ $1 == '--help' ]; then
+	echo 'The correct format to use this command is the one that follow "ass <flags> <input file> -o <output file name>"'
+	echo "There are only 2 flags and none of them are mandatory to use"
+	echo "--keep by default the object file is deleted automatically this flag will keep the object file on the computer"
+	echo "--help to show this information"
+	exit 0
+fi
+
+if [ $1 == "--keep" ]; then
+	keep=true
+fi
 
 if [ -z $as_path ]; then
 	echo "Error, as assembler not found. Install it and move it to a path folder"
@@ -13,25 +31,51 @@ if [ -z $ld_path ]; then
 	exit 1
 fi
 
-if [ -z "$1" ]; then
+if [[ $keep == "true" && -z "$2" ]]; then
 	echo "Error, entry file not specified"
-	echo "Correct format: ass <input file name> -o <output file name>"
+	echo "Correct format: ass <flags> <input file name> -o <output file name>"
 	exit 1
 fi
 
-if [ "$2" != '-o' ]; then
+if [[ $keep == "true" && $3 != '-o' ]]; then
 	echo "Error, invalid flag"
-	echo "Correct format: ass <input file name> -o <output file name>"
+	echo "Correct format: ass <flags> <input file name> -o <output file name>"
 	exit 1
 fi
 
-if [ -z "$3" ]; then
+
+if [[ $keep == "true" && -z "$4" ]]; then
 	echo "Error, output file not speficied"
-	echo "Correct format: ass <input file name> -o <output file name>"
+	echo "Correct format: ass <flags> <input file name> -o <output file name>"
 	exit 1
 fi
 
-as "$1" -o "$1.o"
-ld "$1.o" -o "$3"
-rm "$1.o"
+if [[ $keep == "false" && -z "$1" ]]; then
+	echo "Error, entry file not specified"
+	echo "Correct format: ass <flags> <input file name> -o <output file name>"
+	exit 1
+fi
+
+if [[ $keep == "false" && "$2" != '-o' ]]; then
+	echo "Error, invalid flag"
+	echo "Correct format: ass <flags> <input file name> -o <output file name>"
+	exit 1
+fi
+
+if [[ $keep == "false" && -z "$3" ]]; then
+	echo "Error, output file not speficied"
+	echo "Correct format: ass <flags> <input file name> -o <output file name>"
+	exit 1
+fi
+
+if [ $keep == "true" ]; then
+	as $2 -o "$2.o"
+	ld "$2.o" -o "$4"
+fi
+
+if [ $keep == "false" ]; then
+	as "$1" -o "$1.o"
+	ld "$1.o" -o "$3"
+	rm "$1.o"
+fi
 exit 0
