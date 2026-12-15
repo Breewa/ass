@@ -10,7 +10,7 @@ if [ -z $1 ]; then
 fi
 
 if [ $1 == '--help' ]; then
-	echo 'The correct format to use this command is the one that follow "ass <flags> <input file> -o <output file name>"'
+	echo 'The correct format to use this program is the one that follows "ass <flags> <input file> -o <output file name>"'
 	echo "There are only 2 flags and none of them are mandatory to use"
 	echo "--keep by default the object file is deleted automatically this flag will keep the object file on the computer"
 	echo "--help to show this information"
@@ -70,11 +70,17 @@ fi
 
 if [ $keep == "true" ]; then
 	as $2 -o "$2.o"
+	if [ $? != 0 ]; then
+		exit $?
+	fi
 	ld "$2.o" -o "$4"
 fi
 
 if [ $keep == "false" ]; then
 	as "$1" -o "$1.o"
+	if [ $? != 0 ]; then
+		exit $?
+	fi
 	ld "$1.o" -o "$3"
 	rm "$1.o"
 fi
