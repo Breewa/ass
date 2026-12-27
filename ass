@@ -79,7 +79,10 @@ as "${argumentos[@]}" -o "$object"
 if [ "$?" != 0 ]; then
 	echo "$output"
 	if [ "$keep" == "false" ]; then
-		rm "$object"
+		
+		if [ -e "$object" ]; then
+			rm "$object"
+		fi
 	fi
 	exit $?
 fi
@@ -87,7 +90,10 @@ fi
 if [ ! -z "$GAS_MAIN" ]; then
 	ld -e "$GAS_MAIN" "$object" -o "$output"
 	if [ "$keep" == "false" ]; then
-		rm "$object"
+
+		if [ -e "$object" ]; then
+			rm "$object"
+		fi
 	fi
 	exit 0
 fi
