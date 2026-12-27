@@ -32,7 +32,7 @@ fi
 
 if [ "$1" == '--help' ]; then
 	echo "This is a small script to help assembling faster"
-	echo "The correct format to use this script is: 'nasm -f <file type> <file name> -o <output file name>"
+	echo "The correct format to use this script is: 'ass <file name> -o <output file name>"
 	echo "This program automatically deletes the object file"
 	echo "If you want to keep the object file add '--keep' flag either at the end or start of the arguments"
 	echo "This program also automatically links the object file"
@@ -75,19 +75,33 @@ if [[ "${args[i-1]}" == '--keep' ]]; then
 fi
 
 as "${argumentos[@]}" -o "$object"
+status=$?
 
-if [ "$?" != 0 ]; then
+if [ "$status" != 0 ]; then
 	if [ "$keep" == "false" ]; then
 		
 		if [ -e "$object" ]; then
 			rm "$object"
 		fi
 	fi
-	exit $?
+	exit $status
 fi
 
 if [ ! -z "$GAS_MAIN" ]; then
 	ld -e "$GAS_MAIN" "$object" -o "$output"
+	status=$?
+
+	if [ $status != 0 ]; then
+
+		if [ "$keep" == "false" ]; then
+
+			if [ -e "$object" ]; then
+				rm "$object"
+			fi
+		fi	
+		exit $status
+	fi
+
 	if [ "$keep" == "false" ]; then
 
 		if [ -e "$object" ]; then
@@ -98,12 +112,13 @@ if [ ! -z "$GAS_MAIN" ]; then
 fi
 
 ld "$object" -o "$output"
+status=$?
 
-if [ "$?" != 0 ]; then
+if [ "$status" != 0 ]; then
 	if [ "$keep" == "false" ]; then
 		rm "$object"
 	fi
-	exit $?
+	exit $status
 fi
 
 if [ "$keep" == "false" ]; then
