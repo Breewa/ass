@@ -109,5 +109,3 @@ fi
 if [ "$keep" == "false" ]; then
 	rm "$object"
 fi
-
-
